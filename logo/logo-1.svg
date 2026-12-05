@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 423.85 271.54">
+  <defs>
+    <style>
+      .cls-1, .cls-2, .cls-3, .cls-4, .cls-5, .cls-6, .cls-7, .cls-8 {
+        stroke: #231f20;
+        stroke-miterlimit: 10;
+      }
+
+      .cls-1, .cls-5 {
+        fill: #00aeef;
+      }
+
+      .cls-2 {
+        fill: #689fd5;
+      }
+
+      .cls-2, .cls-3, .cls-8 {
+        stroke-width: 3px;
+      }
+
+      .cls-3 {
+        fill: #231f20;
+      }
+
+      .cls-4 {
+        fill: none;
+      }
+
+      .cls-4, .cls-7 {
+        stroke-width: 5px;
+      }
+
+      .cls-5 {
+        stroke-width: 7px;
+      }
+
+      .cls-6, .cls-7, .cls-8 {
+        fill: #2e3192;
+      }
+    </style>
+  </defs>
+  <ellipse class="cls-7" cx="280.45" cy="117.36" rx="49.12" ry="80.26" transform="translate(-1.46 3.55) rotate(-.72)"/>
+  <path class="cls-2" d="M41.41,168.68c-22.04,0-39.91-17.87-39.91-39.91s17.87-39.91,39.91-39.91"/>
+  <rect class="cls-6" x="41.41" y="93.24" width="84.21" height="71.05"/>
+  <polyline class="cls-5" points="125.62 93.24 125.62 153.77 125.62 164.29"/>
+  <polygon class="cls-6" points="268.17 164.29 130.45 164.29 130.45 93.24 268.17 75.7 268.17 164.29"/>
+  <ellipse class="cls-4" cx="280.45" cy="117.36" rx="49.12" ry="80.26" transform="translate(-1.46 3.55) rotate(-.72)"/>
+  <ellipse class="cls-4" cx="280.45" cy="117.36" rx="49.12" ry="80.26" transform="translate(-1.46 3.55) rotate(-.72)"/>
+  <ellipse class="cls-1" cx="268.17" cy="123.06" rx="11.84" ry="18.2"/>
+  <rect class="cls-8" x="41.41" y="201.36" width="84.21" height="26.52" transform="translate(300.91 138.61) rotate(91.99)"/>
+  <polyline class="cls-5" points="68.16 168.67 83.08 168.62 101.5 168.71"/>
+  <rect class="cls-3" x="364.45" y="133.77" width="1.75" height="50.88" transform="translate(603.22 -160.51) rotate(103.1)"/>
+  <rect class="cls-3" x="357.68" y="162.86" width="1.75" height="50.88" transform="translate(623.24 -118.24) rotate(103.1)"/>
+  <rect class="cls-3" x="396.2" y="70.04" width="1.75" height="50.88" transform="translate(580.08 -269.61) rotate(103.1)"/>
+  <rect class="cls-3" x="389.43" y="99.12" width="1.75" height="50.88" transform="translate(600.1 -227.34) rotate(103.1)"/>
+  <rect class="cls-3" x="399.43" y="16.54" width="1.75" height="50.88" transform="translate(637.38 367.26) rotate(-132.07)"/>
+  <rect class="cls-3" x="379.42" y="-5.62" width="1.75" height="50.88" transform="translate(620.42 315.39) rotate(-132.07)"/>
+  <rect class="cls-3" x="332.97" y="226.29" width="1.75" height="50.88" transform="translate(370.69 668.21) rotate(-132.07)"/>
+  <rect class="cls-3" x="303.08" y="208.59" width="1.75" height="50.88" transform="translate(333.92 616.47) rotate(-132.07)"/>
+</svg>

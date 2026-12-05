@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:">
 <title>Max Skitch</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -45,6 +46,7 @@
     <div class="field">
       <label for="selMic" data-i18n="mic">Микрофон</label>
       <select id="selMic"></select>
+      <div id="hintMic" class="hint"></div>
     </div>
 
     <div class="field">
@@ -61,6 +63,14 @@
       <div id="hintModel" class="hint"></div>
     </div>
 
+    <div class="field">
+      <label for="selTheme" data-i18n="theme">Оформление</label>
+      <select id="selTheme">
+        <option value="dark" data-i18n="themeDark">Тёмная</option>
+        <option value="light" data-i18n="themeLight">Светлая</option>
+      </select>
+    </div>
+
     <div class="field inline">
       <label for="chkAuto" data-i18n="autoReplace">Заменять выделенное автоматически</label>
       <input id="chkAuto" type="checkbox" class="switch" checked>
@@ -73,6 +83,9 @@
           <option value="ru">Русский</option>
           <option value="en">English</option>
           <option value="uk">Українська</option>
+          <option value="be">Беларуская</option>
+          <option value="kk">Қазақша</option>
+          <option value="hy">Հայերեն</option>
         </select>
       </div>
       <div>
@@ -81,6 +94,9 @@
           <option value="ru">Русский</option>
           <option value="en">English</option>
           <option value="uk">Українська</option>
+          <option value="be">Беларуская</option>
+          <option value="kk">Қазақша</option>
+          <option value="hy">Հայերեն</option>
           <option value="auto" data-i18n="autoLang">Определять сам</option>
         </select>
       </div>

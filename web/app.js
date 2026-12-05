@@ -4,7 +4,7 @@ const el = (id) => document.getElementById(id);
 
 const BAR = { w: 320, h: 72 };
 const PANEL_H = 210;
-const SET = { w: 440, h: 470 };
+const SET = { w: 440, h: 530 };
 
 const I18N = {
   ru: {
@@ -14,6 +14,7 @@ const I18N = {
     fast: 'Быстро (small)', exact: 'Точно (medium)',
     autoReplace: 'Заменять выделенное автоматически', lang: 'Язык интерфейса',
     recLang: 'Язык распознавания', autoLang: 'Определять сам', apply: 'Готово',
+    theme: 'Оформление', themeDark: 'Тёмная', themeLight: 'Светлая',
     openFolder: 'Открыть папку программы', placeholder: 'Распознанный текст…', settings: 'Настройки',
     noMed: 'Файл модели medium не найден — доступна только быстрая модель',
     noModels: 'Не найдены модели распознавания. Положите ggml-*.bin в папку models\\',
@@ -28,6 +29,7 @@ const I18N = {
     fast: 'Fast (small)', exact: 'Accurate (medium)',
     autoReplace: 'Replace selection automatically', lang: 'Interface language',
     recLang: 'Recognition language', autoLang: 'Detect automatically', apply: 'Done',
+    theme: 'Appearance', themeDark: 'Dark', themeLight: 'Light',
     openFolder: 'Open program folder', placeholder: 'Recognized text…', settings: 'Settings',
     noMed: 'medium model file not found — only the fast model is available',
     noModels: 'No recognition models found. Put ggml-*.bin into the models\\ folder',
@@ -42,12 +44,58 @@ const I18N = {
     fast: 'Швидко (small)', exact: 'Точно (medium)',
     autoReplace: 'Замінювати виділене автоматично', lang: 'Мова інтерфейсу',
     recLang: 'Мова розпізнавання', autoLang: 'Визначати сам', apply: 'Готово',
+    theme: 'Оформлення', themeDark: 'Темна', themeLight: 'Світла',
     openFolder: 'Відкрити папку програми', placeholder: 'Розпізнаний текст…', settings: 'Налаштування',
     noMed: 'Файл моделі medium не знайдено — доступна лише швидка модель',
     noModels: 'Не знайдено моделей розпізнавання. Покладіть ggml-*.bin у папку models\\',
     noEngine: 'Не знайдено двигун розпізнавання (bin\\whisper\\whisper-cli.exe)',
     noFfmpeg: 'Не знайдено ffmpeg (bin\\ffmpeg.exe) — запис недоступний',
     copied: 'Текст скопійовано'
+  },
+  be: {
+    ready: 'Гатова', listening: 'Слухаю', recognizing: 'Распазнаю', done: 'Гатова', noTarget: 'Няма акна',
+    insert: 'Уставіць', start: 'Запісаць', stop: 'Стоп', cont: 'Працягнуць', copy: 'Капіяваць',
+    mic: 'Мікрафон', level: 'Узровень уваходу', model: 'Мадэль распазнавання',
+    fast: 'Хутка (small)', exact: 'Дакладна (medium)',
+    autoReplace: 'Замяняць выдзеленае аўтаматычна', lang: 'Мова інтэрфейсу',
+    recLang: 'Мова распазнавання', autoLang: 'Вызначаць сам', apply: 'Гатова',
+    theme: 'Афармленне', themeDark: 'Цёмная', themeLight: 'Светлая',
+    openFolder: 'Адкрыць папку праграмы', placeholder: 'Распазнаны тэкст…', settings: 'Налады',
+    noMed: 'Файл мадэлі medium не знойдзены — даступная толькі хуткая мадэль',
+    noModels: 'Не знойдзены мадэлі распазнавання. Пакладзіце ggml-*.bin у папку models\\',
+    noEngine: 'Не знойдзены рухавік распазнавання (bin\\whisper\\whisper-cli.exe)',
+    noFfmpeg: 'Не знойдзены ffmpeg (bin\\ffmpeg.exe) — запіс недаступны',
+    copied: 'Тэкст скапіяваны'
+  },
+  kk: {
+    ready: 'Дайын', listening: 'Тыңдап тұрмын', recognizing: 'Танып жатырмын', done: 'Дайын', noTarget: 'Терезе жоқ',
+    insert: 'Кірістіру', start: 'Жазу', stop: 'Тоқтату', cont: 'Жалғастыру', copy: 'Көшіру',
+    mic: 'Микрофон', level: 'Кіру деңгейі', model: 'Тану моделі',
+    fast: 'Жылдам (small)', exact: 'Дәл (medium)',
+    autoReplace: 'Таңдалғанды автоматты ауыстыру', lang: 'Интерфейс тілі',
+    recLang: 'Тану тілі', autoLang: 'Өзі анықтасын', apply: 'Дайын',
+    theme: 'Безендіру', themeDark: 'Қараңғы', themeLight: 'Ашық',
+    openFolder: 'Бағдарлама қалтасын ашу', placeholder: 'Танылған мәтін…', settings: 'Параметрлер',
+    noMed: 'medium моделінің файлы табылмады — тек жылдам модель қолжетімді',
+    noModels: 'Тану модельдері табылмады. ggml-*.bin файлдарын models\\ қалтасына салыңыз',
+    noEngine: 'Тану қозғалтқышы табылмады (bin\\whisper\\whisper-cli.exe)',
+    noFfmpeg: 'ffmpeg табылмады (bin\\ffmpeg.exe) — жазу қолжетімсіз',
+    copied: 'Мәтін көшірілді'
+  },
+  hy: {
+    ready: 'Պատրաստ', listening: 'Լսում եմ', recognizing: 'Ճանաչում եմ', done: 'Պատրաստ է', noTarget: 'Պատուհան չկա',
+    insert: 'Ներդնել', start: 'Ձայնագրել', stop: 'Կանգ', cont: 'Շարունակել', copy: 'Պատճենել',
+    mic: 'Խոսափող', level: 'Մուտքի մակարդակ', model: 'Ճանաչման մոդել',
+    fast: 'Արագ (small)', exact: 'Ճշգրիտ (medium)',
+    autoReplace: 'Փոխարինել ընտրվածը ինքնաբերաբար', lang: 'Միջերեսի լեզու',
+    recLang: 'Ճանաչման լեզու', autoLang: 'Ինքն որոշի', apply: 'Պատրաստ',
+    theme: 'Ձևավորում', themeDark: 'Մուգ', themeLight: 'Բաց',
+    openFolder: 'Բացել ծրագրի պանակը', placeholder: 'Ճանաչված տեքստ…', settings: 'Կարգավորումներ',
+    noMed: 'medium մոդելի ֆայլը չի գտնվել — հասանելի է միայն արագ մոդելը',
+    noModels: 'Ճանաչման մոդելներ չեն գտնվել։ Տեղադրեք ggml-*.bin-ը models\\ պանակում',
+    noEngine: 'Ճանաչման շարժիչը չի գտնվել (bin\\whisper\\whisper-cli.exe)',
+    noFfmpeg: 'ffmpeg չի գտնվել (bin\\ffmpeg.exe) — ձայնագրումն անհասանելի է',
+    copied: 'Տեքստը պատճենվել է'
   }
 };
 
@@ -138,32 +186,53 @@ function render() {
 function setText(v) {
   if (typeof v !== 'string') return;
   st.text = v;
-  if (document.activeElement !== ta && ta.value !== v) ta.value = v;
+  if (ta.value !== v) {
+    const focused = document.activeElement === ta;
+    const selStart = ta.selectionStart;
+    const selEnd = ta.selectionEnd;
+    ta.value = v;
+    if (focused) {
+      try {
+        ta.selectionStart = Math.min(selStart, v.length);
+        ta.selectionEnd = Math.min(selEnd, v.length);
+      } catch (e) { }
+    }
+  }
   render();
 }
 
 /* ---------------- settings ---------------- */
 
-let cfg = { devices: [], micIndex: 0, volume: 60, model: 'small', autoPaste: true, recLang: 'ru', models: {}, paths: {} };
+let cfg = { devices: [], micIndex: 0, volume: 60, model: 'small', autoPaste: true, theme: 'dark', recLang: 'ru', models: {}, paths: {} };
+
+function applyTheme() {
+  document.body.classList.toggle('light', cfg.theme === 'light');
+}
+
 
 function fillSettings(init) {
   if (init && init.devices) {
     const sel = el('selMic');
+    const list = Array.isArray(init.devices) ? init.devices : [init.devices];
     sel.innerHTML = '';
-    init.devices.forEach((name, i) => {
+    list.forEach((name, i) => {
       const o = document.createElement('option');
       o.value = String(i);
-      o.textContent = name;
+      o.textContent = name || ('Устройство ' + (i + 1));
       sel.appendChild(o);
     });
-    cfg.devices = init.devices;
+    cfg.devices = list;
   }
   if (init) cfg = Object.assign({}, cfg, init);
   el('selMic').selectedIndex = Math.max(0, Math.min(cfg.devices.length - 1, cfg.micIndex | 0));
+  const micSel = el('selMic');
+  el('hintMic').textContent = micSel.options[micSel.selectedIndex] ? micSel.options[micSel.selectedIndex].textContent : '';
   el('rngVol').value = String(cfg.volume | 0);
   el('lblVol').textContent = (cfg.volume | 0) + '%';
   el('chkAuto').checked = !!cfg.autoPaste;
+  el('selTheme').value = cfg.theme === 'light' ? 'light' : 'dark';
   el('selLang').value = lang;
+  applyTheme();
   el('selRec').value = cfg.recLang || 'ru';
 
   document.querySelectorAll('#segModel button').forEach((b) => {
@@ -204,12 +273,15 @@ function closeSettings() {
 function saveSettings() {
   const sel = el('selMic');
   const modelBtn = document.querySelector('#segModel button.sel');
+  cfg.theme = el('selTheme').value === 'light' ? 'light' : 'dark';
+  applyTheme();
   send({
     cmd: 'save',
     micIndex: sel.selectedIndex,
     volume: parseInt(el('rngVol').value, 10) || 0,
     model: modelBtn ? modelBtn.dataset.model : 'small',
     autoPaste: el('chkAuto').checked,
+    theme: cfg.theme,
     lang: el('selLang').value,
     recLang: el('selRec').value
   });
@@ -228,14 +300,14 @@ stateEl.addEventListener('click', () => {
 bMain.addEventListener('click', () => {
   if (st.state === 'recording') { send({ cmd: 'stop' }); return; }
   if (st.state === 'recognizing') return;
-  if (st.text.trim().length) send({ cmd: 'insert' });
+  if (st.text.trim().length) send({ cmd: 'insert', value: ta.value || st.text });
   else send({ cmd: 'toggle' });
 });
 bCont.addEventListener('click', () => {
   if (st.state === 'recognizing') return;
   send({ cmd: 'toggleAppend' });
 });
-bCopy.addEventListener('click', () => send({ cmd: 'copy' }));
+bCopy.addEventListener('click', () => send({ cmd: 'copy', value: ta.value || st.text }));
 
 let textTimer = null;
 function pushText() {
@@ -249,8 +321,13 @@ ta.addEventListener('input', () => {
 });
 ta.addEventListener('focus', () => send({ cmd: 'textFocus', focused: true }));
 ta.addEventListener('blur', () => { pushText(); send({ cmd: 'textFocus', focused: false }); });
+window.addEventListener('blur', () => send({ cmd: 'textFocus', focused: false }));
 
 el('rngVol').addEventListener('input', (e) => { el('lblVol').textContent = e.target.value + '%'; });
+el('selMic').addEventListener('change', () => {
+  const s = el('selMic');
+  el('hintMic').textContent = s.options[s.selectedIndex] ? s.options[s.selectedIndex].textContent : '';
+});
 let prevLang = lang;
 el('selLang').addEventListener('change', () => {
   const next = el('selLang').value;
@@ -279,7 +356,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.ctrlKey && e.key === 'Enter') {
     e.preventDefault();
-    if (st.text.trim().length) send({ cmd: 'insert' });
+    if (st.text.trim().length) send({ cmd: 'insert', value: ta.value || st.text });
   }
 });
 
@@ -313,13 +390,17 @@ function onMessage(e) {
       lang = m.lang || 'ru';
       cfg = Object.assign(cfg, {
         devices: m.devices || [], micIndex: m.micIndex || 0, volume: m.volume || 60,
-        model: m.model || 'small', autoPaste: !!m.autoPaste, recLang: m.recLang || 'ru',
+        model: m.model || 'small', autoPaste: !!m.autoPaste, theme: m.theme === 'light' ? 'light' : 'dark', recLang: m.recLang || 'ru',
         models: m.models || {}, paths: m.paths || {}
       });
       st.text = m.text || '';
       ta.value = st.text;
       applyLang();
-      fillSettings(null);
+      fillSettings({
+        devices: cfg.devices, micIndex: cfg.micIndex, volume: cfg.volume,
+        model: cfg.model, autoPaste: cfg.autoPaste, recLang: cfg.recLang,
+        models: cfg.models, paths: cfg.paths
+      });
       if (m.error) { st.status = m.error; render(); }
       break;
     case 'state':
@@ -385,6 +466,7 @@ function onMessage(e) {
     case 'settings':
       cfg = Object.assign(cfg, m.values || {});
       if (m.values && m.values.lang) lang = m.values.lang;
+      applyTheme();
       fillSettings(null);
       applyLang();
       break;

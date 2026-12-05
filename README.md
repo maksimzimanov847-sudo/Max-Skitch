@@ -2,7 +2,7 @@
 The program was created for people with disabilities and those for whom typing on a keyboard is difficult
 A brief historical note. The author got bored, so he decided to create this app for people with disabilities. And in a couple of DAYS, using artificial intelligence, this program was created. And it’s still being improved.
 
-**English** · [Русский](README.ru.md) · [Українська](README.uk.md)
+**English** · [Русский](README.ru.md) · [Українська](README.uk.md) · [Беларуская](README.be.md) · [Қазақша](README.kk.md) · [Հայերեն](README.hy.md)
 
 Offline voice typing for Windows. Press `Win + Ё`, speak, and the recognised text
 lands in whatever window you were working in. Recognition runs locally on

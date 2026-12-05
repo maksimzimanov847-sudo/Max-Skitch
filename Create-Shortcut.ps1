@@ -17,7 +17,9 @@ $shortcut = $shell.CreateShortcut($lnk)
 $shortcut.TargetPath = $target
 $shortcut.WorkingDirectory = $appDir
 $shortcut.Description = 'Max Skitch - голосовой ввод (Win+Ё)'
-try { $shortcut.IconLocation = 'C:\Windows\System32\SndVol.exe,0' } catch { }
+$icon = Join-Path $appDir 'app.ico'
+if (Test-Path -LiteralPath $icon) { $shortcut.IconLocation = "$icon,0" }
+else { try { $shortcut.IconLocation = 'C:\Windows\System32\SndVol.exe,0' } catch { } }
 $shortcut.Save()
 
 Write-Host "Ярлык создан: $lnk"

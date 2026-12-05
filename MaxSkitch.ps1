@@ -2,6 +2,7 @@
 
 $appDir = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $MyInvocation.MyCommand.Path }
 $appName = 'Max Skitch'
+$script:iconFile = Join-Path $appDir 'app.ico'
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -44,6 +45,13 @@ function Write-Log($m) {
     } catch { }
 }
 
+$script:uiaOk = $false
+try {
+    Add-Type -AssemblyName UIAutomationClient
+    Add-Type -AssemblyName UIAutomationTypes
+    $script:uiaOk = $true
+} catch { }
+
 # ---------------------------------------------------------------------------
 # настройки
 # ---------------------------------------------------------------------------
@@ -52,6 +60,7 @@ $script:micId = ''
 $script:micVol = 60
 $script:modelName = 'small'
 $script:autoPaste = $true
+$script:theme = 'dark'
 $script:lang = 'ru'
 $script:recLang = 'ru'
 $script:speechDir = ''
@@ -64,6 +73,7 @@ if (-not $firstRun) {
         if ($null -ne $j.volume) { $script:micVol = [int]$j.volume }
         if ($j.model) { $script:modelName = [string]$j.model }
         if ($null -ne $j.autoPaste) { $script:autoPaste = [bool]$j.autoPaste }
+        if ($j.theme -eq 'light' -or $j.theme -eq 'dark') { $script:theme = [string]$j.theme }
         if ($j.lang) { $script:lang = [string]$j.lang }
         if ($j.recLang) { $script:recLang = [string]$j.recLang }
         if ($j.speechDir) { $script:speechDir = [string]$j.speechDir }
@@ -72,14 +82,14 @@ if (-not $firstRun) {
 
 if ($firstRun) {
     $uiLang = ([System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName)
-    if (@('ru', 'en', 'uk') -contains $uiLang) {
+    if (@('ru', 'en', 'uk', 'be', 'kk', 'hy') -contains $uiLang) {
         $script:lang = $uiLang
         $script:recLang = $uiLang
     }
 }
 
-if (@('ru', 'en', 'uk') -notcontains $script:lang) { $script:lang = 'ru' }
-if (@('ru', 'en', 'uk', 'auto') -notcontains $script:recLang) { $script:recLang = $script:lang }
+if (@('ru', 'en', 'uk', 'be', 'kk', 'hy') -notcontains $script:lang) { $script:lang = 'ru' }
+if (@('ru', 'en', 'uk', 'be', 'kk', 'hy', 'auto') -notcontains $script:recLang) { $script:recLang = $script:lang }
 
 function Save-Cfg {
     $o = [ordered]@{
@@ -87,6 +97,7 @@ function Save-Cfg {
         volume    = [int]$script:micVol
         model     = $script:modelName
         autoPaste = [bool]$script:autoPaste
+        theme     = $script:theme
         lang      = $script:lang
         recLang   = $script:recLang
         speechDir = $script:speechDir
@@ -166,19 +177,37 @@ $script:strings = @{
         open = 'Открыть'; settings = 'Настройки'; autoReplace = 'Заменять выделенное автоматически'; exit = 'Выход'
         trayTip = 'Max Skitch - голосовой ввод (Win+Ё)'; copied = 'Текст скопирован'
         noTarget = 'Нет окна для вставки'; noFfmpeg = 'Не найден ffmpeg (bin\ffmpeg.exe)'; noMic = 'Не выбран микрофон'
-        noWhisper = 'Не найден whisper-cli (bin\whisper\whisper-cli.exe)'; noModels = 'Не найдены модели (models\ggml-*.bin)'
+        noWhisper = 'Не найден whisper-cli (bin\whisper\whisper-cli.exe)'; noModels = 'Не найдены модели (models\ggml-*.bin)'; noSpeech = 'Речь не распознана'
     }
     en = @{
         open = 'Open'; settings = 'Settings'; autoReplace = 'Replace selection automatically'; exit = 'Exit'
         trayTip = 'Max Skitch - voice input (Win+`)'; copied = 'Text copied'
         noTarget = 'No target window'; noFfmpeg = 'ffmpeg not found (bin\ffmpeg.exe)'; noMic = 'No microphone selected'
-        noWhisper = 'whisper-cli not found (bin\whisper\whisper-cli.exe)'; noModels = 'No models found (models\ggml-*.bin)'
+        noWhisper = 'whisper-cli not found (bin\whisper\whisper-cli.exe)'; noModels = 'No models found (models\ggml-*.bin)'; noSpeech = 'No speech recognized'
     }
     uk = @{
         open = 'Відкрити'; settings = 'Налаштування'; autoReplace = 'Замінювати виділене автоматично'; exit = 'Вихід'
         trayTip = 'Max Skitch - голосове введення (Win+Ё)'; copied = 'Текст скопійовано'
         noTarget = 'Нема вікна для вставлення'; noFfmpeg = 'Не знайдено ffmpeg (bin\\ffmpeg.exe)'; noMic = 'Не вибрано мікрофон'
-        noWhisper = 'Не знайдено whisper-cli (bin\\whisper\\whisper-cli.exe)'; noModels = 'Не знайдено моделей (models\\ggml-*.bin)'
+        noWhisper = 'Не знайдено whisper-cli (bin\\whisper\\whisper-cli.exe)'; noModels = 'Не знайдено моделей (models\\ggml-*.bin)'; noSpeech = 'Мову не розпізнано'
+    }
+    be = @{
+        open = 'Адкрыць'; settings = 'Налады'; autoReplace = 'Замяняць выдзеленае аўтаматычна'; exit = 'Выхад'
+        trayTip = 'Max Skitch - галасавы ўвод (Win+Ё)'; copied = 'Тэкст скапіяваны'
+        noTarget = 'Няма акна для ўстаўкі'; noFfmpeg = 'Не знойдзены ffmpeg (bin\ffmpeg.exe)'; noMic = 'Не выбраны мікрафон'
+        noWhisper = 'Не знойдзены whisper-cli (bin\whisper\whisper-cli.exe)'; noModels = 'Не знойдзены мадэлі (models\ggml-*.bin)'; noSpeech = 'Маўленне не распазнана'
+    }
+    kk = @{
+        open = 'Ашу'; settings = 'Параметрлер'; autoReplace = 'Таңдалғанды автоматты ауыстыру'; exit = 'Шығу'
+        trayTip = 'Max Skitch - дауыспен енгізу (Win+Ё)'; copied = 'Мәтін көшірілді'
+        noTarget = 'Кірістіру үшін терезе жоқ'; noFfmpeg = 'ffmpeg табылмады (bin\ffmpeg.exe)'; noMic = 'Микрофон таңдалмаған'
+        noWhisper = 'whisper-cli табылмады (bin\whisper\whisper-cli.exe)'; noModels = 'Модельдер табылмады (models\ggml-*.bin)'; noSpeech = 'Сөйлеу танылмады'
+    }
+    hy = @{
+        open = 'Բացել'; settings = 'Կարգավորումներ'; autoReplace = 'Փոխարինել ընտրվածը ինքնաբերաբար'; exit = 'Ելք'
+        trayTip = 'Max Skitch - ձայնային մուտք (Win+Ё)'; copied = 'Տեքստը պատճենվել է'
+        noTarget = 'Ներդնելու պատուհան չկա'; noFfmpeg = 'ffmpeg չի գտնվել (bin\ffmpeg.exe)'; noMic = 'Խոսափողը ընտրված չէ'
+        noWhisper = 'whisper-cli չի գտնվել (bin\whisper\whisper-cli.exe)'; noModels = 'Մոդելները չեն գտնվել (models\ggml-*.bin)'; noSpeech = 'Խոսքը չի ճանաչվել'
     }
 }
 
@@ -236,6 +265,67 @@ public static class Ui {
     }
 }
 
+public class ThemeMenuColors : ProfessionalColorTable {
+    private Color _bg;
+    private Color _sel;
+    private Color _border;
+
+    public ThemeMenuColors(Color bg, Color sel, Color border) {
+        _bg = bg;
+        _sel = sel;
+        _border = border;
+    }
+
+    public override Color ToolStripDropDownBackground { get { return _bg; } }
+    public override Color ImageMarginGradientBegin { get { return _bg; } }
+    public override Color ImageMarginGradientMiddle { get { return _bg; } }
+    public override Color ImageMarginGradientEnd { get { return _bg; } }
+    public override Color MenuBorder { get { return _border; } }
+    public override Color MenuItemBorder { get { return _sel; } }
+    public override Color MenuItemSelected { get { return _sel; } }
+    public override Color MenuItemPressedGradientBegin { get { return _sel; } }
+    public override Color MenuItemPressedGradientEnd { get { return _sel; } }
+    public override Color SeparatorDark { get { return _border; } }
+    public override Color SeparatorLight { get { return _border; } }
+    public override Color CheckBackground { get { return _sel; } }
+    public override Color CheckSelectedBackground { get { return _sel; } }
+    public override Color CheckPressedBackground { get { return _sel; } }
+}
+
+public class ThemeMenuRenderer : ToolStripProfessionalRenderer {
+    public Color TextColor;
+
+    public ThemeMenuRenderer(ProfessionalColorTable table, Color text) : base(table) {
+        TextColor = text;
+        RoundedEdges = false;
+    }
+
+    private Color CurrentText(ToolStripItem item) {
+        if (item.Enabled) { return TextColor; }
+        return Color.FromArgb(120, TextColor.R, TextColor.G, TextColor.B);
+    }
+
+    protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e) {
+        e.TextColor = CurrentText(e.Item);
+        base.OnRenderItemText(e);
+    }
+
+    protected override void OnRenderItemCheck(ToolStripItemImageRenderEventArgs e) {
+        Graphics g = e.Graphics;
+        Rectangle r = e.ImageRectangle;
+        Color c = CurrentText(e.Item);
+        using (Pen p = new Pen(c, 1.7f)) {
+            p.StartCap = LineCap.Round;
+            p.EndCap = LineCap.Round;
+            g.DrawLines(p, new Point[] {
+                new Point(r.Left + 2, r.Top + r.Height / 2),
+                new Point(r.Left + r.Width / 2 - 1, r.Bottom - 3),
+                new Point(r.Right - 2, r.Top + 3)
+            });
+        }
+    }
+}
+
 public class SkitchForm : Form {
     [DllImport("user32.dll")] static extern bool RegisterHotKey(IntPtr hWnd, int id, uint mods, uint vk);
     [DllImport("user32.dll")] static extern bool UnregisterHotKey(IntPtr hWnd, int id);
@@ -246,6 +336,75 @@ public class SkitchForm : Form {
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder name, int max);
+    [DllImport("user32.dll")] public static extern bool GetGUIThreadInfo(uint idThread, ref GUITHREADINFO pgui);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct GUITHREADINFO {
+        public int cbSize;
+        public int flags;
+        public IntPtr hwndActive;
+        public IntPtr hwndFocus;
+        public IntPtr hwndCapture;
+        public IntPtr hwndMenuOwner;
+        public IntPtr hwndMoveSize;
+        public IntPtr hwndCaret;
+        public RECT rcCaret;
+    }
+
+    public static bool HasCaret(IntPtr hWnd) {
+        try {
+            uint pid;
+            uint tid = GetWindowThreadProcessId(hWnd, out pid);
+            if (tid == 0) { return false; }
+            GUITHREADINFO g = new GUITHREADINFO();
+            g.cbSize = Marshal.SizeOf(typeof(GUITHREADINFO));
+            if (!GetGUIThreadInfo(tid, ref g)) { return false; }
+            if (g.hwndCaret == IntPtr.Zero) { return false; }
+            return g.rcCaret.Right > g.rcCaret.Left || g.rcCaret.Bottom > g.rcCaret.Top;
+        } catch { return false; }
+    }
+
+    public static string ClassName(IntPtr hWnd) {
+        System.Text.StringBuilder sb = new System.Text.StringBuilder(256);
+        try { GetClassName(hWnd, sb, sb.Capacity); } catch { }
+        return sb.ToString();
+    }
+
+    public static bool IsDesktopWindow(IntPtr hWnd) {
+        string c = ClassName(hWnd);
+        return c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd" || c == "Shell_SecondaryTrayWnd";
+    }
+
+    public static bool ForceForeground(IntPtr hWnd) {
+        if (hWnd == IntPtr.Zero || !IsWindow(hWnd) || !IsWindowVisible(hWnd)) { return false; }
+        if (GetForegroundWindow() == hWnd) { return true; }
+        uint pid;
+        uint targetThread = GetWindowThreadProcessId(hWnd, out pid);
+        uint myThread = GetCurrentThreadId();
+        IntPtr fg = GetForegroundWindow();
+        uint fgPid;
+        uint fgThread = fg == IntPtr.Zero ? 0 : GetWindowThreadProcessId(fg, out fgPid);
+        bool atFg = false;
+        bool atTarget = false;
+        try {
+            if (fgThread != 0 && fgThread != myThread) { atFg = AttachThreadInput(myThread, fgThread, true); }
+            if (targetThread != 0 && targetThread != myThread && targetThread != fgThread) {
+                atTarget = AttachThreadInput(myThread, targetThread, true);
+            }
+            ShowWindow(hWnd, 9);
+            SetForegroundWindow(hWnd);
+            return GetForegroundWindow() == hWnd;
+        } finally {
+            if (atTarget) { try { AttachThreadInput(myThread, targetThread, false); } catch { } }
+            if (atFg) { try { AttachThreadInput(myThread, fgThread, false); } catch { } }
+        }
+    }
 
     public event EventHandler HotkeyPressed;
     public bool HotkeyOk = false;
@@ -343,8 +502,63 @@ public class AudioDev {
     public float Volume;
 }
 
+[StructLayout(LayoutKind.Sequential)]
+public struct PROPERTYKEY { public Guid fmtid; public int pid; }
+
+[StructLayout(LayoutKind.Explicit)]
+public struct PROPVARIANT {
+    [FieldOffset(0)] public short vt;
+    [FieldOffset(8)] public IntPtr pointerValue;
+}
+
+[ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface IPropertyStore {
+    int GetCount(out int count);
+    int GetAt(int index, out PROPERTYKEY key);
+    int GetValue(ref PROPERTYKEY key, out PROPVARIANT value);
+    int SetValue(ref PROPERTYKEY key, ref PROPVARIANT value);
+    int Commit();
+}
+
 public static class AudioApi {
+    [DllImport("ole32.dll")]
+    static extern int PropVariantClear(ref PROPVARIANT pvar);
+
     static IMMDeviceEnumerator E() { return (IMMDeviceEnumerator)new MMDeviceEnumeratorComObject(); }
+
+    static string ReadProp(IMMDevice d, Guid fmtid, int pid) {
+        IntPtr storePtr;
+        if (d.OpenPropertyStore(0, out storePtr) != 0 || storePtr == IntPtr.Zero) return null;
+        try {
+            var store = (IPropertyStore)System.Runtime.InteropServices.Marshal.GetObjectForIUnknown(storePtr);
+            var key = new PROPERTYKEY();
+            key.fmtid = fmtid;
+            key.pid = pid;
+            PROPVARIANT v;
+            if (store.GetValue(ref key, out v) != 0) return null;
+            try {
+                if (v.vt == 31 && v.pointerValue != IntPtr.Zero) return System.Runtime.InteropServices.Marshal.PtrToStringUni(v.pointerValue);
+                return null;
+            } finally {
+                try { PropVariantClear(ref v); } catch { }
+            }
+        } finally {
+            System.Runtime.InteropServices.Marshal.Release(storePtr);
+        }
+    }
+
+    static string EndpointName(IMMDevice d, string id) {
+        try {
+            string friendly = ReadProp(d, new Guid("a45c254e-df1c-4efd-8020-67d146a850e0"), 14);
+            string desc = ReadProp(d, new Guid("a45c254e-df1c-4efd-8020-67d146a850e0"), 2);
+            string iface = ReadProp(d, new Guid("b3f8fa53-0004-438e-9003-51a46e139bfc"), 6);
+            if (!string.IsNullOrEmpty(friendly)) return friendly;
+            if (!string.IsNullOrEmpty(desc) && !string.IsNullOrEmpty(iface)) return desc + " (" + iface + ")";
+            if (!string.IsNullOrEmpty(desc)) return desc;
+            if (!string.IsNullOrEmpty(iface)) return iface;
+        } catch { }
+        return id;
+    }
 
     public static List<AudioDev> CaptureDevices() {
         var list = new List<AudioDev>();
@@ -356,7 +570,7 @@ public static class AudioApi {
             string id; d.GetId(out id);
             var dev = new AudioDev();
             dev.Id = id;
-            dev.Name = id;
+            dev.Name = EndpointName(d, id);
             var iid = typeof(IAudioEndpointVolume).GUID;
             object o;
             if (d.Activate(ref iid, 23, IntPtr.Zero, out o) == 0) {
@@ -505,9 +719,34 @@ function Get-DshowName($endpointId) {
 function Get-DevName($endpointId) {
     $g = $endpointId.Substring($endpointId.LastIndexOf('.') + 1)
     $k = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Capture\$g\Properties"
-    $n = (Get-ItemProperty -Path $k -ErrorAction SilentlyContinue).'{a45c254e-df1c-4efd-8020-67d146a850e0},2'
-    if ($n) { return "$n" }
-    return $g
+    $p = Get-ItemProperty -Path $k -ErrorAction SilentlyContinue
+    $friendly = $p.'{a45c254e-df1c-4efd-8020-67d146a850e0},14'
+    $desc = $p.'{a45c254e-df1c-4efd-8020-67d146a850e0},2'
+    $iface = $p.'{b3f8fa53-0004-438e-9003-51a46e139bfc},6'
+    if ($friendly) { return "$friendly" }
+    if ($desc -and $iface) { return "$desc ($iface)" }
+    if ($desc) { return "$desc" }
+    if ($iface) { return "$iface" }
+    if ($script:allDevices) {
+        foreach ($d in $script:allDevices) { if ($d.Id -eq $endpointId -and $d.Name) { return [string]$d.Name } }
+    }
+    return "Устройство $g"
+}
+
+function Get-DeviceNames {
+    $names = New-Object System.Collections.ArrayList
+    foreach ($d in $deviceList) { [void]$names.Add((Get-DevName $d.Id)) }
+    $counts = @{}
+    foreach ($n in $names) { if ($counts.ContainsKey($n)) { $counts[$n] = $counts[$n] + 1 } else { $counts[$n] = 1 } }
+    $seq = @{}
+    for ($i = 0; $i -lt $names.Count; $i++) {
+        $n = $names[$i]
+        if ($counts[$n] -gt 1) {
+            if ($seq.ContainsKey($n)) { $seq[$n] = $seq[$n] + 1 } else { $seq[$n] = 1 }
+            $names[$i] = "$n #$($seq[$n])"
+        }
+    }
+    return @($names)
 }
 
 function Get-DevDesc($endpointId) {
@@ -539,7 +778,7 @@ $deviceList = New-Object System.Collections.ArrayList
 $script:excluded = New-Object System.Collections.ArrayList
 foreach ($d in $script:allDevices) {
     if (Test-LoopbackDevice $d.Id) {
-        [void]$script:excluded.Add("$(Get-DevName $d.Id) ($(Get-DevDesc $d.Id))")
+        [void]$script:excluded.Add("$(Get-DevName $d.Id)")
     } else {
         [void]$deviceList.Add($d)
     }
@@ -563,6 +802,7 @@ $form = New-Object SkitchForm
 $form.Width = 320
 $form.Height = 72
 $form.ShowInTaskbar = $false
+try { if (Test-Path -LiteralPath $script:iconFile) { $form.Icon = New-Object System.Drawing.Icon($script:iconFile, 32, 32) } } catch { }
 
 $wv = New-Object Microsoft.Web.WebView2.WinForms.WebView2
 $wv.Dock = [System.Windows.Forms.DockStyle]::Fill
@@ -614,6 +854,33 @@ function Set-FormSize([int]$cssW, [int]$cssH) {
     }
 }
 
+function Apply-MenuTheme {
+    if (-not $trayMenu) { return }
+    try {
+        $light = $script:theme -eq 'light'
+        $bg = if ($light) { [System.Drawing.Color]::FromArgb(255, 255, 255) } else { [System.Drawing.Color]::FromArgb(28, 28, 33) }
+        $fg = if ($light) { [System.Drawing.Color]::FromArgb(35, 37, 44) } else { [System.Drawing.Color]::FromArgb(236, 236, 240) }
+        $sel = if ($light) { [System.Drawing.Color]::FromArgb(232, 238, 252) } else { [System.Drawing.Color]::FromArgb(46, 47, 55) }
+        $border = if ($light) { [System.Drawing.Color]::FromArgb(215, 217, 227) } else { [System.Drawing.Color]::FromArgb(58, 59, 68) }
+        $table = New-Object ThemeMenuColors($bg, $sel, $border)
+        $trayMenu.Renderer = New-Object ThemeMenuRenderer($table, $fg)
+        $trayMenu.BackColor = $bg
+        $trayMenu.ForeColor = $fg
+        foreach ($item in $trayMenu.Items) { try { $item.ForeColor = $fg } catch { } }
+    } catch { Write-Log "ошибка темы меню: $($_.Exception.Message)" }
+}
+
+function Apply-Theme {
+    $rgb = if ($script:theme -eq 'light') { @(247, 247, 250) } else { @(22, 22, 26) }
+    try {
+        $bg = [System.Drawing.Color]::FromArgb($rgb[0], $rgb[1], $rgb[2])
+        $form.BackColor = $bg
+        try { $wv.DefaultBackgroundColor = $bg } catch { }
+        if ($script:core) { try { $script:core.DefaultBackgroundColor = $bg } catch { } }
+    } catch { Write-Log "ошибка темы: $($_.Exception.Message)" }
+    Apply-MenuTheme
+}
+
 $wa0 = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 $w0 = [int][Math]::Round($script:CSS_BAR.w * $script:scale)
 $h0 = [int][Math]::Round($script:CSS_BAR.h * $script:scale)
@@ -634,6 +901,7 @@ $script:inAppEdit = $false
 $script:appendMode = $false
 $script:targetHwnd = [IntPtr]::Zero
 $script:targetPid = 0
+$script:targetEditable = $false
 $script:dragStart = $null
 $script:settingsOpen = $false
 $script:proc = $null
@@ -662,8 +930,7 @@ function Get-UiError {
 }
 
 function Send-Init {
-    $names = @()
-    foreach ($d in $deviceList) { $names += (Get-DevName $d.Id) }
+    $names = Get-DeviceNames
     $idx = 0
     for ($i = 0; $i -lt $deviceList.Count; $i++) { if ($deviceList[$i].Id -eq $script:micId) { $idx = $i } }
 
@@ -674,6 +941,7 @@ function Send-Init {
         volume    = [int]$script:micVol
         model     = $script:modelName
         autoPaste = [bool]$script:autoPaste
+        theme     = $script:theme
         recLang   = $script:recLang
         devices   = $names
         models    = @{ small = [bool]$modelSmall; medium = [bool]$modelMedium }
@@ -697,7 +965,7 @@ function Send-TextSet([string]$value) {
 function Show-Bar {
     try {
         if (-not $form.Visible) { $form.Show() }
-        $form.Activate()
+        [void]$form.Activate()
         $form.BringToFront()
     } catch { }
 }
@@ -780,7 +1048,7 @@ function Start-Text {
     }
     $len = (Get-Item -LiteralPath $wav).Length
     Write-Log "размер записи: $len байт"
-    if ($len -lt 20000) {
+    if ($len -lt 12000) {
         $script:state = 'idle'; Write-Log 'слишком короткая запись'; Send-State; return
     }
     if (Test-Path -LiteralPath "$outBase.txt") { Remove-Item -LiteralPath "$outBase.txt" -Force -ErrorAction SilentlyContinue }
@@ -810,15 +1078,21 @@ function Finish-Text {
     Write-Log "whisper код: $code"
 
     $t = $null
-    if (Test-Path -LiteralPath "$outBase.txt") {
-        try { $t = (Get-Content -LiteralPath "$outBase.txt" -Raw -Encoding UTF8).Trim() } catch { }
+    for ($i = 0; $i -lt 4; $i++) {
+        if (Test-Path -LiteralPath "$outBase.txt") {
+            try { $t = (Get-Content -LiteralPath "$outBase.txt" -Raw -Encoding UTF8) } catch { $t = $null }
+            if ($t) { $t = $t.Trim() }
+        }
+        if ($t) { break }
+        Start-Sleep -Milliseconds 120
     }
     if ($t -and $t -match '^[\s\-–—\.…,;:!?]+$') { Write-Log "отброшен мусор распознавания: '$t'"; $t = $null }
     $script:state = 'idle'
     $script:status = ''
 
     if ($t) {
-        if ($script:inAppEdit) {
+        $inEdit = $script:inAppEdit -and $form.Visible
+        if ($inEdit) {
             $mode = 'edit'
             $paste = $false
         } elseif ($script:appendMode) {
@@ -830,10 +1104,15 @@ function Finish-Text {
         }
         $script:text = $t
         Send-Json @{ t = 'result'; value = $t; mode = $mode; paste = $paste }
+        if (-not $paste -and -not $form.Visible) { Show-Bar }
         Write-Log "распознано ($mode): $t"
     } else {
         Write-Log 'не распознано'
-        if ($script:inAppEdit) { Send-Json @{ t = 'text'; mode = 'set'; value = $script:text } }
+        if ($script:inAppEdit -and $form.Visible) { Send-Json @{ t = 'text'; mode = 'set'; value = $script:text } }
+        if ($form.Visible) {
+            $script:status = (T 'noSpeech')
+            Send-Json @{ t = 'toast'; text = $script:status }
+        }
     }
     Send-State
 }
@@ -843,6 +1122,10 @@ function Invoke-Toggle([switch]$Append) {
         if ($script:state -eq 'recognizing') { return }
         if ($script:state -eq 'recording') { Stop-Rec; Start-Text; return }
 
+        $fgNow = [SkitchForm]::GetForegroundWindow()
+        Update-Target
+        if ($fgNow -ne [IntPtr]::Zero -and $fgNow -ne $form.Handle) { $script:targetEditable = Test-TargetEditable }
+        Write-Log "окно-получатель: $($script:targetHwnd), есть поле ввода: $($script:targetEditable)"
         if (-not $form.Visible) { Show-Bar }
         $script:appendMode = [bool]$Append
         if (-not $Append -and -not $script:inAppEdit) { $script:text = ''; Send-Json @{ t = 'text'; mode = 'set'; value = '' } }
@@ -857,11 +1140,37 @@ function Invoke-Toggle([switch]$Append) {
 # ---------------------------------------------------------------------------
 # вставка в активное окно
 # ---------------------------------------------------------------------------
+function Test-EditableFocus {
+    if (-not $script:uiaOk) { return $true }
+    try {
+        $el = [System.Windows.Automation.AutomationElement]::FocusedElement
+        if (-not $el) { return $false }
+        $ct = [string]$el.Current.ControlType.ProgrammaticName
+        return ($ct -eq 'ControlType.Edit' -or $ct -eq 'ControlType.Document' -or $ct -eq 'ControlType.ComboBox')
+    } catch {
+        Write-Log "UIA: $($_.Exception.Message)"
+        return $true
+    }
+}
+
+function Test-TargetEditable {
+    $h = [IntPtr]$script:targetHwnd
+    if ($h -eq [IntPtr]::Zero -or [SkitchForm]::IsDesktopWindow($h)) { return $false }
+    try { if ([SkitchForm]::HasCaret($h)) { return $true } } catch { }
+    return (Test-EditableFocus)
+}
+
 function Update-Target {
     try {
+        if ($script:state -eq 'recording' -or $script:state -eq 'recognizing') { return }
         $fg = [SkitchForm]::GetForegroundWindow()
         if ($fg -eq [IntPtr]::Zero -or $fg -eq $form.Handle) { return }
         if (-not [SkitchForm]::IsWindow($fg)) { return }
+        if ([SkitchForm]::IsDesktopWindow($fg)) {
+            $script:targetHwnd = [IntPtr]::Zero
+            $script:targetPid = 0
+            return
+        }
         $procId = [uint32]0
         [void][SkitchForm]::GetWindowThreadProcessId($fg, [ref]$procId)
         if ($procId -eq $PID) { return }
@@ -870,15 +1179,29 @@ function Update-Target {
     } catch { }
 }
 
-function Paste-ToTarget([string]$value) {
-    if (-not $value) { return $false }
-    $h = [IntPtr]$script:targetHwnd
-    if ($h -eq [IntPtr]::Zero -or $h -eq $form.Handle -or -not [SkitchForm]::IsWindow($h)) {
-        Write-Log "вставка отменена: окно-получатель недоступно (hwnd $h)"
+function Show-TextInApp {
+    try {
+        $script:state = 'idle'
         $script:status = (T 'noTarget')
+        Show-Bar
         Send-Json @{ t = 'panel'; on = $true }
+        Send-Json @{ t = 'text'; mode = 'set'; value = $script:text }
         Send-State
-        return $false
+    } catch { Write-Log "ошибка показа текста в приложении: $($_.Exception.Message)" }
+    return $false
+}
+
+function Paste-ToTarget([string]$value, [switch]$Force) {
+    if (-not $value) { return $false }
+    $script:text = $value
+    $h = [IntPtr]$script:targetHwnd
+    if ($h -eq [IntPtr]::Zero -or $h -eq $form.Handle -or -not [SkitchForm]::IsWindow($h) -or [SkitchForm]::IsDesktopWindow($h)) {
+        Write-Log "вставка отменена: окно-получатель недоступно (hwnd $h)"
+        return (Show-TextInApp)
+    }
+    if (-not $Force -and -not $script:targetEditable) {
+        Write-Log "вставка отменена: в окне $h нет поля с курсором — текст показан в приложении"
+        return (Show-TextInApp)
     }
 
     $oldClip = $null
@@ -890,18 +1213,54 @@ function Paste-ToTarget([string]$value) {
         }
     } catch { }
 
-    try { Set-Clipboard -Value $value } catch { Write-Log "буфер: $($_.Exception.Message)" }
+    $clipped = $false
+    for ($i = 0; $i -lt 5 -and -not $clipped; $i++) {
+        try {
+            [System.Windows.Forms.Clipboard]::SetDataObject($value, $true, 6, 50)
+            $clipped = $true
+        } catch {
+            Write-Log "буфер, попытка $($i + 1): $($_.Exception.Message)"
+            Start-Sleep -Milliseconds 100
+        }
+    }
+    if ($clipped) {
+        try { if ([System.Windows.Forms.Clipboard]::GetText() -ne $value) { $clipped = $false } } catch { }
+    }
+    if (-not $clipped) {
+        if ($hadText) { try { Set-Clipboard -Value $oldClip } catch { } }
+        Write-Log 'текст не попал в буфер обмена — текст показан в приложении'
+        return (Show-TextInApp)
+    }
     $form.Hide()
-    Start-Sleep -Milliseconds 80
-    [void][SkitchForm]::ShowWindow($h, 9)
-    $ok = [SkitchForm]::SetForegroundWindow($h)
+    Start-Sleep -Milliseconds 90
+
+    $focused = $false
+    for ($i = 0; $i -lt 5; $i++) {
+        try { $focused = [SkitchForm]::ForceForeground($h) } catch { Write-Log "ForceForeground: $($_.Exception.Message)"; $focused = $false }
+        if ($focused) { break }
+        Start-Sleep -Milliseconds 80
+    }
+    if (-not $focused) {
+        if ($hadText) { try { Set-Clipboard -Value $oldClip } catch { } }
+        Write-Log "не удалось передать фокус окну $h (класс $( [SkitchForm]::ClassName($h) )) — текст показан в приложении"
+        return (Show-TextInApp)
+    }
+
     Start-Sleep -Milliseconds 200
-    [System.Windows.Forms.SendKeys]::SendWait('^v')
+    try { [System.Windows.Forms.SendKeys]::SendWait('^v') } catch { Write-Log "SendKeys: $($_.Exception.Message)" }
     Start-Sleep -Milliseconds 350
+    $fg = [SkitchForm]::GetForegroundWindow()
+    $fgPid = [uint32]0
+    try { [void][SkitchForm]::GetWindowThreadProcessId($fg, [ref]$fgPid) } catch { }
+    $ok = ($fg -eq $h) -or ($script:targetPid -ne 0 -and [int]$fgPid -eq $script:targetPid)
     if ($hadText) { try { Set-Clipboard -Value $oldClip } catch { } }
     $script:state = 'idle'
-    Write-Log "текст вставлен в окно $h (фокус возвращён: $ok)"
     Send-State
+    if (-not $ok) {
+        Write-Log "после вставки фокус ушёл из окна $h — текст показан в приложении"
+        return (Show-TextInApp)
+    }
+    Write-Log "текст вставлен в окно $h ($( [SkitchForm]::ClassName($h) ))"
     return $true
 }
 
@@ -927,14 +1286,16 @@ function Apply-Settings($m) {
         }
 
         $script:autoPaste = [bool]$m.autoPaste
+        if ($m.theme -eq 'light' -or $m.theme -eq 'dark') { $script:theme = [string]$m.theme }
         if ($m.recLang) { $script:recLang = [string]$m.recLang }
         if ($m.lang -and $script:strings.ContainsKey([string]$m.lang)) { $script:lang = [string]$m.lang }
 
         Save-Cfg
         Apply-MenuText
+        Apply-Theme
         Send-Json @{ t = 'settings'; values = @{
                 micIndex = $idx; volume = $script:micVol; model = $script:modelName
-                autoPaste = $script:autoPaste; lang = $script:lang; recLang = $script:recLang
+                autoPaste = $script:autoPaste; theme = $script:theme; lang = $script:lang; recLang = $script:recLang
             }
         }
         Write-Log "настройки сохранены: $($script:micId) / $($script:micVol)% / $($script:modelName) / автозамена $($script:autoPaste) / язык $($script:lang)"
@@ -970,9 +1331,32 @@ function Handle-Message($json) {
         'toggle' { Invoke-Toggle }
         'toggleAppend' { Invoke-Toggle -Append }
         'stop' { if ($script:state -eq 'recording') { Stop-Rec; Start-Text } }
-        'paste' { [void](Paste-ToTarget ([string]$m.value)) }
+        'paste' {
+            try { [void](Paste-ToTarget ([string]$m.value)) } catch {
+                Write-Log "ОШИБКА вставки: $($_.Exception.Message)"
+                [void](Show-TextInApp)
+            }
+        }
+        'insert' {
+            $v = if ($null -ne $m.value -and [string]$m.value) { [string]$m.value } else { $script:text }
+            try { [void](Paste-ToTarget $v -Force) } catch {
+                Write-Log "ОШИБКА вставки: $($_.Exception.Message)"
+                [void](Show-TextInApp)
+            }
+        }
         'copy' {
-            try { Set-Clipboard -Value ([string]$m.value); $script:status = (T 'copied'); Send-Json @{ t = 'toast'; text = $script:status } } catch { }
+            $v = if ($null -ne $m.value) { [string]$m.value } else { $script:text }
+            if (-not $v) { $v = $script:text }
+            if (-not $v) { Write-Log 'копирование: нет текста'; return }
+            try {
+                Set-Clipboard -Value $v
+            } catch {
+                Write-Log "Set-Clipboard: $($_.Exception.Message)"
+                try { [System.Windows.Forms.Clipboard]::SetText($v) } catch { Write-Log "Clipboard.SetText: $($_.Exception.Message)" }
+            }
+            $script:status = (T 'copied')
+            Send-Json @{ t = 'toast'; text = $script:status }
+            Write-Log "скопировано в буфер ($($v.Length) символов)"
         }
         'text' { $script:text = [string]$m.value }
         'textFocus' { $script:inAppEdit = [bool]$m.focused }
@@ -992,6 +1376,7 @@ function Handle-Message($json) {
         'settingsClose' { $script:settingsOpen = $false }
         'hide' {
             if ($script:state -eq 'recording') { Stop-Rec; Start-Text }
+            $script:inAppEdit = $false
             $form.Hide()
         }
         'openFolder' { try { Start-Process explorer.exe -ArgumentList "`"$appDir`"" } catch { } }
@@ -1102,7 +1487,10 @@ function Exit-App {
 }
 
 $tray = New-Object System.Windows.Forms.NotifyIcon
-try { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon('C:\Windows\System32\SndVol.exe') } catch { }
+try {
+    if (Test-Path -LiteralPath $script:iconFile) { $tray.Icon = New-Object System.Drawing.Icon($script:iconFile, 16, 16) }
+    else { $tray.Icon = [System.Drawing.Icon]::ExtractAssociatedIcon('C:\Windows\System32\SndVol.exe') }
+} catch { }
 if (-not $tray.Icon) { $tray.Icon = [System.Drawing.SystemIcons]::Application }
 $tray.Visible = $true
 
@@ -1133,6 +1521,7 @@ $form.add_HotkeyPressed({
 })
 
 Apply-MenuText
+Apply-Theme
 $form.Show()
 try { $form.Activate() } catch { }
 Write-Log ("окно: {0}x{1} в {2},{3}, видимо: {4}" -f $form.Width, $form.Height, $form.Left, $form.Top, $form.Visible)
@@ -1144,5 +1533,6 @@ if ($script:excluded.Count -gt 0) {
 Write-Log "Win+Ё зарегистрирована: $($form.HotkeyOk)"
 if (-not $form.HotkeyOk) { Write-Log 'ВНИМАНИЕ: сочетание Win+Ё занято' }
 Write-Log "DPI-масштаб: $($script:scale)"
+Write-Log "UIA доступен: $($script:uiaOk)"
 
 [System.Windows.Forms.Application]::Run()

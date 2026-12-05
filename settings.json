@@ -1,9 +1,10 @@
 ﻿{
-    "id":  "{0.0.1.00000000}.{dbc74467-e19a-43e9-ab4f-ee8650dd6916}",
-    "volume":  60,
+    "id":  "{0.0.1.00000000}.{41c0d1a2-331a-4e2b-a47b-a2eef61e36ab}",
+    "volume":  54,
     "model":  "medium",
     "autoPaste":  true,
+    "theme":  "dark",
     "lang":  "ru",
     "recLang":  "ru",
-    "speechDir":  "C:\\Users\\maks\\Downloads\\Max Skitch 2.0"
+    "speechDir":  "C:\\Users\\maks\\Downloads\\Max Skitch 3.0"
 }

@@ -1,4 +1,4 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
+﻿* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
   width: 100%;
@@ -310,3 +310,72 @@ input[type="range"]::-webkit-slider-thumb {
 /* ---------- views ---------- */
 body.settings-view #bar,
 body.settings-view #panel { display: none; }
+
+/* ---------- light scheme ---------- */
+body.light {
+  background: #f6f7fa;
+  color: #23252c;
+}
+
+body.light .mic { background: #e9eaf0; }
+body.light .mic:hover { background: #dfe1ea; }
+body.light .mic svg { stroke: #4a4d59; }
+body.light .mic svg rect { fill: #4a4d59; }
+body.light .mic.on { background: #4c8dfd; }
+body.light .mic.on svg { stroke: #fff; }
+body.light .mic.on svg rect { fill: #fff; }
+body.light .mic.busy { background: #e2e9f7; }
+body.light .mic.busy svg { stroke: #4d6fa8; }
+body.light .mic.busy svg rect { fill: #4d6fa8; }
+body.light .mic.on::after { border-color: rgba(76, 141, 253, .45); }
+
+body.light .state { color: #6f7280; }
+body.light .state.rec { color: #2f6fd0; }
+body.light .state.busy { color: #5b7fc4; }
+body.light .state.err { color: #c23b3b; }
+
+body.light .meter { background: #e1e2ea; }
+
+body.light .icon-btn { color: #7e818d; }
+body.light .icon-btn:hover { background: #e9eaf0; color: #33353d; }
+
+body.light #ta {
+  background: #fff;
+  border-color: #d7d9e3;
+  color: #23252c;
+}
+body.light #ta:focus { border-color: #7da7f5; }
+body.light #ta::placeholder { color: #a4a6b0; }
+
+body.light .btn { background: #e9eaf0; color: #33353d; }
+body.light .btn:hover { background: #dfe1ea; }
+body.light .btn.primary { background: #4c8dfd; color: #fff; }
+body.light .btn.primary:hover { background: #5b98ff; }
+body.light .btn.danger { background: #d64545; color: #fff; }
+
+body.light .field > label { color: #7c7f8b; }
+body.light .field > label b { color: #33353d; }
+body.light .field.inline > label { color: #33353d; }
+
+body.light select {
+  background: #fff;
+  border-color: #d7d9e3;
+  color: #23252c;
+}
+body.light select:focus { border-color: #7da7f5; }
+
+body.light input[type="range"]::-webkit-slider-runnable-track { background: #dddfe8; }
+
+body.light .seg { background: #eceef4; }
+body.light .seg button { color: #6f7280; }
+body.light .seg button.sel { background: #dbe7ff; color: #1d4fa5; }
+
+body.light .hint { color: #8b8d98; }
+body.light .hint.err { color: #c23b3b; }
+
+body.light .switch { background: #d7d9e3; }
+body.light .switch::after { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .22); }
+body.light .switch:checked { background: #4c8dfd; }
+
+body.light .link { color: #2a6ad0; }
+body.light .paths { color: #9a9ca7; }
